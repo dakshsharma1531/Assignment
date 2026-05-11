@@ -1,0 +1,30 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Admin</p>
+    <h1>Create project</h1>
+  </div>
+</section>
+
+<form class="panel stack" action="/projects" method="post">
+  <label>Project name
+    <input name="name" minlength="3" required>
+  </label>
+  <label>Description
+    <textarea name="description" rows="4"></textarea>
+  </label>
+  <label>Due date
+    <input name="due_date" type="date">
+  </label>
+  <fieldset>
+    <legend>Team members</legend>
+    <div class="checkbox-grid">
+      <% members.forEach((member) => { %>
+        <label class="check">
+          <input type="checkbox" name="members" value="<%= member.id %>" <%= member.id === currentUser.id ? 'checked disabled' : '' %>>
+          <span><%= member.name %> <small><%= member.role %></small></span>
+        </label>
+      <% }) %>
+    </div>
+  </fieldset>
+  <button type="submit">Create project</button>
+</form>

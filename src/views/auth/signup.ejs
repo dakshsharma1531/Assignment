@@ -1,0 +1,25 @@
+<section class="auth-panel">
+  <div>
+    <p class="eyebrow">Start a team</p>
+    <h1>Create account</h1>
+    <p class="muted">Admins manage projects and teams. Members can track and update project tasks.</p>
+  </div>
+  <form class="stack" action="/signup" method="post">
+    <label>Name
+      <input name="name" minlength="2" required>
+    </label>
+    <label>Email
+      <input name="email" type="email" required>
+    </label>
+    <label>Password
+      <input name="password" type="password" minlength="8" required>
+    </label>
+    <label>Role
+      <select name="role">
+        <option value="member">Member</option>
+        <option value="admin">Admin</option>
+      </select>
+    </label>
+    <button type="submit">Create account</button>
+  </form>
+</section>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | Team Task Manager</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/dashboard">Team Task Manager</a>
+    <nav>
+      <% if (currentUser) { %>
+        <a class="<%= path === '/dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
+        <% if (currentUser.role === 'admin') { %>
+          <a href="/projects/new">New Project</a>
+        <% } %>
+        <span class="user-pill"><%= currentUser.name %> · <%= currentUser.role %></span>
+        <form action="/logout" method="post">
+          <button class="link-button" type="submit">Logout</button>
+        </form>
+      <% } else { %>
+        <a href="/login">Login</a>
+        <a href="/signup">Signup</a>
+      <% } %>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <% if (messages.error.length) { %>
+      <div class="alert error"><%= messages.error[0] %></div>
+    <% } %>
+    <% if (messages.success.length) { %>
+      <div class="alert success"><%= messages.success[0] %></div>
+    <% } %>
+    <%- body %>
+  </main>
+</body>
+</html>

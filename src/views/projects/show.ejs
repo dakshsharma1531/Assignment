@@ -1,0 +1,135 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Project</p>
+    <h1><%= project.name %></h1>
+    <p class="muted"><%= project.description || 'No description yet.' %></p>
+  </div>
+</section>
+
+<section class="content-grid">
+  <div>
+    <div class="section-head">
+      <h2>Tasks</h2>
+      <span class="muted"><%= tasks.length %> total</span>
+    </div>
+    <div class="task-list">
+      <% tasks.forEach((task) => { %>
+        <article class="task-card">
+          <form action="/tasks/<%= task.id %>?_method=PATCH" method="post">
+            <div class="task-title-line">
+              <input name="title" value="<%= task.title %>" <%= currentUser.role !== 'admin' ? 'readonly' : '' %>>
+              <span class="badge <%= task.priority %>"><%= task.priority %></span>
+            </div>
+            <textarea name="description" rows="2" <%= currentUser.role !== 'admin' ? 'readonly' : '' %>><%= task.description || '' %></textarea>
+            <div class="task-controls">
+              <label>Status
+                <select name="status">
+                  <% statuses.forEach((status) => { %>
+                    <option value="<%= status %>" <%= task.status === status ? 'selected' : '' %>><%= status.replace('_', ' ') %></option>
+                  <% }) %>
+                </select>
+              </label>
+              <% if (currentUser.role === 'admin') { %>
+                <label>Assignee
+                  <select name="assigned_to">
+                    <option value="">Unassigned</option>
+                    <% members.forEach((member) => { %>
+                      <option value="<%= member.id %>" <%= task.assigned_to === member.id ? 'selected' : '' %>><%= member.name %></option>
+                    <% }) %>
+                  </select>
+                </label>
+                <label>Priority
+                  <select name="priority">
+                    <% priorities.forEach((priority) => { %>
+                      <option value="<%= priority %>" <%= task.priority === priority ? 'selected' : '' %>><%= priority %></option>
+                    <% }) %>
+                  </select>
+                </label>
+                <label>Due
+                  <input name="due_date" type="date" value="<%= task.due_date || '' %>">
+                </label>
+              <% } %>
+              <button type="submit">Save</button>
+            </div>
+          </form>
+          <% if (currentUser.role === 'admin') { %>
+            <form action="/tasks/<%= task.id %>?_method=DELETE" method="post">
+              <button class="secondary danger" type="submit">Delete</button>
+            </form>
+          <% } %>
+        </article>
+      <% }) %>
+      <% if (!tasks.length) { %>
+        <p class="empty">No tasks yet.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <aside class="stack">
+    <section class="panel">
+      <h2>Create task</h2>
+      <form class="stack" action="/projects/<%= project.id %>/tasks" method="post">
+        <label>Title
+          <input name="title" minlength="3" required>
+        </label>
+        <label>Description
+          <textarea name="description" rows="3"></textarea>
+        </label>
+        <label>Assignee
+          <select name="assigned_to">
+            <option value="">Unassigned</option>
+            <% members.forEach((member) => { %>
+              <option value="<%= member.id %>"><%= member.name %></option>
+            <% }) %>
+          </select>
+        </label>
+        <div class="two-cols">
+          <label>Status
+            <select name="status">
+              <% statuses.forEach((status) => { %>
+                <option value="<%= status %>"><%= status.replace('_', ' ') %></option>
+              <% }) %>
+            </select>
+          </label>
+          <label>Priority
+            <select name="priority">
+              <% priorities.forEach((priority) => { %>
+                <option value="<%= priority %>"><%= priority %></option>
+              <% }) %>
+            </select>
+          </label>
+        </div>
+        <label>Due date
+          <input name="due_date" type="date">
+        </label>
+        <button type="submit">Add task</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Team</h2>
+      <div class="member-list">
+        <% members.forEach((member) => { %>
+          <div class="member-row">
+            <span><%= member.name %> <small><%= member.role %></small></span>
+            <% if (currentUser.role === 'admin' && member.id !== project.owner_id) { %>
+              <form action="/projects/<%= project.id %>/members/<%= member.id %>?_method=DELETE" method="post">
+                <button class="icon-danger" type="submit">Remove</button>
+              </form>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+      <% if (currentUser.role === 'admin') { %>
+        <form class="inline-form" action="/projects/<%= project.id %>/members" method="post">
+          <select name="user_id">
+            <% allUsers.forEach((user) => { %>
+              <option value="<%= user.id %>"><%= user.name %> (<%= user.role %>)</option>
+            <% }) %>
+          </select>
+          <button type="submit">Add</button>
+        </form>
+      <% } %>
+    </section>
+  </aside>
+</section>

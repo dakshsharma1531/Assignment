@@ -1,0 +1,58 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Overview</p>
+    <h1>Dashboard</h1>
+  </div>
+  <% if (currentUser.role === 'admin') { %>
+    <a class="button" href="/projects/new">Create project</a>
+  <% } %>
+</section>
+
+<section class="stats-grid">
+  <article><span>Total tasks</span><strong><%= dashboard.stats.total || 0 %></strong></article>
+  <article><span>To do</span><strong><%= dashboard.stats.todo || 0 %></strong></article>
+  <article><span>In progress</span><strong><%= dashboard.stats.inProgress || 0 %></strong></article>
+  <article><span>Done</span><strong><%= dashboard.stats.done || 0 %></strong></article>
+  <article class="danger-stat"><span>Overdue</span><strong><%= dashboard.stats.overdue || 0 %></strong></article>
+</section>
+
+<section class="content-grid">
+  <div>
+    <h2>Projects</h2>
+    <div class="cards">
+      <% projects.forEach((project) => { %>
+        <a class="project-card" href="/projects/<%= project.id %>">
+          <div>
+            <h3><%= project.name %></h3>
+            <p><%= project.description || 'No description yet.' %></p>
+          </div>
+          <div class="card-meta">
+            <span><%= project.member_count || 0 %> members</span>
+            <span><%= project.done_count || 0 %>/<%= project.task_count || 0 %> done</span>
+          </div>
+        </a>
+      <% }) %>
+      <% if (!projects.length) { %>
+        <p class="empty">No projects yet.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <aside>
+    <h2>Upcoming tasks</h2>
+    <div class="task-list compact">
+      <% dashboard.upcoming.forEach((task) => { %>
+        <article class="task-row">
+          <div>
+            <strong><%= task.title %></strong>
+            <span><%= task.project_name %> · <%= task.assignee_name || 'Unassigned' %></span>
+          </div>
+          <span class="badge <%= task.priority %>"><%= task.priority %></span>
+        </article>
+      <% }) %>
+      <% if (!dashboard.upcoming.length) { %>
+        <p class="empty">No pending tasks.</p>
+      <% } %>
+    </div>
+  </aside>
+</section>
